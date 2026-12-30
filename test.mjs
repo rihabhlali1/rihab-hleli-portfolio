@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { readFile, access } from "node:fs/promises";
+const html=await readFile("dist/index.html","utf8"), js=await readFile("dist/app.js","utf8");
+for(const id of ["home","about","work","experience","skills","contact","case-dialog"]) assert.match(html,new RegExp('id="'+id+'"'));
+const ids=[...html.matchAll(/id="([^"]+)"/g)].map(x=>x[1]);
+assert.equal(ids.length,new Set(ids).size,"duplicate IDs");
+for(const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(m[1]),"missing anchor "+m[1]);
+for(const m of html.matchAll(/data-project="([^"]+)"/g)) assert.match(js,new RegExp('\\b'+m[1]+':'));
+for(const m of html.matchAll(/(?:src|href)="((?:assets\/)[^"]+|styles\.css|app\.js)"/g)) await access("dist/"+m[1]);
+assert.equal((await readFile("dist/assets/portrait.webp")).subarray(8,12).toString(),"WEBP");
+console.log("Passed: section anchors, project case studies, unique IDs, local assets and portrait.");
